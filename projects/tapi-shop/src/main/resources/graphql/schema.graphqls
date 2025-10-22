@@ -1,0 +1,103 @@
+scalar DateTime
+
+type ProductInventory {
+  quantity: Int
+  lastUpdated: String
+}
+
+type Product {
+  id: ID
+  sourceId: Int!
+  name: String
+  description: String
+  price: Float
+  active: Boolean
+  inventory: ProductInventory
+}
+
+type CustomerAddress {
+  street: String
+  city: String
+  zipCode: String
+  country: String
+}
+
+type OrderItem {
+  productSourceId: Int!
+  quantity: Int!
+  # Ułatwienie dla klienta — dociągamy pełny produkt po productSourceId
+  product: Product
+}
+
+type Order {
+  sourceId: Int
+  orderDate: String
+  status: String
+  items: [OrderItem!]!
+}
+
+type Customer {
+  id: ID
+  sourceId: Int!
+  firstName: String
+  lastName: String
+  email: String
+  address: CustomerAddress
+  orders: [Order!]!
+}
+
+"""
+Proste filtrowanie/stronicowanie
+"""
+input ProductFilter {
+  q: String
+  active: Boolean
+  minPrice: Float
+  maxPrice: Float
+}
+
+type ProductPage {
+  items: [Product!]!
+  total: Int!
+}
+
+type Query {
+  # Produkty
+  productBySourceId(sourceId: Int!): Product
+  products(filter: ProductFilter, offset: Int = 0, limit: Int = 20): ProductPage!
+
+  # Klienci
+  customerBySourceId(sourceId: Int!): Customer
+  customers(offset: Int = 0, limit: Int = 20): [Customer!]!
+}
+
+type Mutation {
+  upsertProduct(input: UpsertProductInput!): Product!
+  addCustomerOrder(customerSourceId: Int!, input: AddOrderInput!): Customer!
+}
+
+input UpsertProductInput {
+  sourceId: Int!
+  name: String
+  description: String
+  price: Float
+  active: Boolean
+  inventory: InventoryInput
+}
+
+input InventoryInput {
+  quantity: Int
+  lastUpdated: String
+}
+
+input AddOrderItemInput {
+  productSourceId: Int!
+  quantity: Int!
+}
+
+input AddOrderInput {
+  sourceId: Int!
+  orderDate: String
+  status: String
+  items: [AddOrderItemInput!]!
+}

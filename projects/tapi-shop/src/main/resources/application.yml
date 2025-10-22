@@ -1,0 +1,16 @@
+server:
+  port: 8080
+spring:
+  graphql:
+    graphiql:
+      enabled: true   # UI pod /graphiql
+    http:
+      path: /graphql
+  data:
+    mongodb:
+      uri: mongodb://admin:haslo123@localhost:27017/admin?authSource=admin
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
